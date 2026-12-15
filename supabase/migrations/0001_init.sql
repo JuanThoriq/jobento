@@ -168,3 +168,13 @@ drop policy if exists "daily_water: hapus milik sendiri" on public.daily_water;
 create policy "daily_water: hapus milik sendiri"
   on public.daily_water for delete
   using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Privileges: hanya user yang sudah login (role authenticated) yang boleh
+-- mengakses tabel; RLS di atas tetap membatasi ke baris milik sendiri.
+-- Role anon (belum login) tidak diberi akses sama sekali.
+-- ---------------------------------------------------------------------------
+revoke all on public.profiles, public.meals, public.daily_water from anon;
+grant select, insert, update, delete
+  on public.profiles, public.meals, public.daily_water
+  to authenticated;

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BentoCard, Chip, NutrientBar, Screen, SectionTitle } from '@/components/ui';
 import { NUTRIENT_META } from '@/data/nutrients';
 import { useStore } from '@/hooks/useStore';
-import { colors, radius, spacing } from '@/theme';
+import { cardShadow, colors, radius, spacing } from '@/theme';
 import type { NutrientGroup } from '@/types';
 import { addDaysISO, prettyDate, todayISO } from '@/utils/date';
 import { dayInsights, mealsOn, microCoverage, sumNutrients } from '@/utils/nutrition';
@@ -95,25 +95,38 @@ export default function NutrientsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
+  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
   dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dateCenter: { alignItems: 'center', gap: 2 },
-  dateText: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  coverage: { fontSize: 12.5, color: colors.muted },
+  dateText: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  coverage: { fontSize: 12.5, fontWeight: '800', color: colors.green },
   navBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.cardWarm,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...cardShadow,
   },
   navDisabled: { opacity: 0.35 },
-  navText: { fontSize: 20, fontWeight: '700', color: colors.muted },
+  navText: { fontSize: 20, fontWeight: '800', color: colors.ink },
   chipRow: { flexDirection: 'row' },
-  insight: { fontSize: 13.5, lineHeight: 19, color: colors.ink, paddingVertical: 3 },
-  insightWarn: { color: colors.danger, fontWeight: '600' },
-  insightGood: { color: colors.accent, fontWeight: '600' },
+  insight: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: colors.ink,
+    backgroundColor: colors.cardWarm,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    marginTop: spacing.sm,
+    overflow: 'hidden',
+  },
+  insightWarn: { color: colors.danger, fontWeight: '700', backgroundColor: colors.dangerSoft },
+  insightGood: { color: colors.green, fontWeight: '700', backgroundColor: colors.greenSoft },
   blurb: { fontSize: 12, color: colors.muted, marginBottom: spacing.xs },
   footnote: { fontSize: 11.5, color: colors.muted, lineHeight: 16, paddingHorizontal: spacing.xs },
 });

@@ -103,12 +103,12 @@ export default function MonthScreen() {
     });
   };
 
-  const cellColor = (kcal: number | undefined) => {
-    if (!kcal) return colors.cardWarm;
+  const cellTone = (kcal: number | undefined) => {
+    if (!kcal) return { bg: colors.cardWarm, fg: colors.muted };
     const ratio = kcal / state.goals.calories;
-    if (ratio > 1.1) return '#4A2A18'; // over goal: deep amber tint
-    if (ratio >= 0.75) return '#3A2A16'; // on track: warm orange tint
-    return '#1F1F25'; // light day: quiet charcoal
+    if (ratio > 1.1) return { bg: colors.pink, fg: colors.onAccent }; // over goal
+    if (ratio >= 0.75) return { bg: colors.accent, fg: colors.onAccent }; // on track
+    return { bg: colors.accentSoft, fg: colors.ink }; // light day: pastel
   };
 
   return (
@@ -146,11 +146,14 @@ export default function MonthScreen() {
                     onPress={() => setSelected(date)}
                     style={[
                       styles.cell,
-                      { backgroundColor: cellColor(kcalByDay.get(date)) },
+                      { backgroundColor: cellTone(kcalByDay.get(date)).bg },
                       date === selected && styles.cellSelected,
                       date === today && styles.cellToday,
                     ]}>
-                    <Text style={styles.cellDay}>{Number(date.slice(8, 10))}</Text>
+                    <Text
+                      style={[styles.cellDay, { color: cellTone(kcalByDay.get(date)).fg }]}>
+                      {Number(date.slice(8, 10))}
+                    </Text>
                   </Pressable>
                 </Animated.View>
               ) : (
@@ -159,7 +162,7 @@ export default function MonthScreen() {
             )}
           </View>
         ))}
-        <Text style={styles.legend}>Oranye = sesuai target · oranye gelap = melebihi target · ketuk hari untuk detail</Text>
+        <Text style={styles.legend}>Oranye = sesuai target · pink = melebihi target · ketuk hari untuk detail</Text>
       </BentoCard>
 
       {/* Selected day */}
@@ -195,13 +198,14 @@ export default function MonthScreen() {
       <SectionTitle>Ringkasan bulan ini</SectionTitle>
       <BentoCard index={2}>
         <View style={styles.statsGrid}>
-          <Stat label="Hari tercatat" value={String(trackedDays)} />
+          <Stat label="Hari tercatat" value={String(trackedDays)} soft={colors.greenSoft} />
           <Stat
             label="Rata-rata kkal/hari"
             value={trackedDays ? String(Math.round(monthTotals.calories / trackedDays)) : '—'}
+            soft={colors.accentSoft}
           />
-          <Stat label="Rata-rata mikronutrien" value={`${avgCoverage}%`} />
-          <Stat label="Total pengeluaran" value={formatIDR(totalSpend)} />
+          <Stat label="Rata-rata mikronutrien" value={`${avgCoverage}%`} soft={colors.blueSoft} />
+          <Stat label="Total pengeluaran" value={formatIDR(totalSpend)} soft={colors.cardWarm} />
         </View>
         {frequent.length > 0 && (
           <Text style={styles.frequent}>
@@ -247,9 +251,9 @@ export default function MonthScreen() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, soft }: { label: string; value: string; soft: string }) {
   return (
-    <View style={styles.stat}>
+    <View style={[styles.stat, { backgroundColor: soft }]}>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
@@ -257,47 +261,47 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
+  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
   monthHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  monthTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
   navBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 14,
     backgroundColor: colors.cardWarm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  navText: { fontSize: 20, fontWeight: '700', color: colors.muted },
+  navText: { fontSize: 20, fontWeight: '800', color: colors.ink },
   weekRow: { flexDirection: 'row', gap: 4, marginTop: 4 },
-  weekday: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600', color: colors.muted },
+  weekday: { flex: 1, textAlign: 'center', fontSize: 10.5, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   cellWrap: { flex: 1 },
   cell: {
     aspectRatio: 0.92,
-    borderRadius: radius.sm,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellSelected: { borderColor: colors.accent, borderWidth: 2 },
-  cellToday: { borderColor: colors.muted, borderWidth: 1 },
-  cellDay: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  cellSelected: { borderColor: colors.black, borderWidth: 2.5 },
+  cellToday: { borderColor: colors.accentDark, borderWidth: 1.5 },
+  cellDay: { fontSize: 13.5, fontWeight: '800', color: colors.ink },
   cellKcal: { fontSize: 9, fontWeight: '700', color: colors.muted },
   legend: { marginTop: spacing.md, fontSize: 11, color: colors.muted },
-  daySummary: { fontSize: 14, fontWeight: '700', color: colors.ink, lineHeight: 20 },
+  daySummary: { fontSize: 15, fontWeight: '800', color: colors.ink, lineHeight: 21 },
   daySub: { fontSize: 12.5, color: colors.muted, marginTop: 4 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  stat: { width: '50%', paddingVertical: spacing.sm },
-  statValue: { fontSize: 16, fontWeight: '800', color: colors.ink },
-  statLabel: { fontSize: 11, color: colors.muted },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  stat: { width: '48.5%', flexGrow: 1, borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  statValue: { fontSize: 22, fontWeight: '800', color: colors.ink, letterSpacing: -0.4 },
+  statLabel: { fontSize: 10.5, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
   frequent: { marginTop: spacing.md, fontSize: 12.5, color: colors.muted },
   search: {
-    backgroundColor: colors.cardWarm,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    fontSize: 14,
+    paddingVertical: spacing.md + 2,
+    fontSize: 14.5,
     color: colors.ink,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

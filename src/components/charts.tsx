@@ -31,7 +31,7 @@ export function BarChart({
                 {
                   height: Math.max(3, (d.value / max) * height),
                   backgroundColor:
-                    goal && d.value > goal ? colors.amber : colors.accent,
+                    goal && d.value > goal ? colors.pink : colors.accent,
                   opacity: d.value === 0 ? 0.25 : 1,
                 },
               ]}
@@ -54,14 +54,14 @@ export function BarChart({
 const styles = StyleSheet.create({
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, position: 'relative' },
   barWrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
-  bar: { width: '100%', maxWidth: 22, borderRadius: radius.sm },
+  bar: { width: '100%', maxWidth: 22, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
   goalLine: {
     position: 'absolute',
     left: 0,
     right: 0,
     borderTopWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: colors.amber,
+    borderColor: colors.black,
     zIndex: 1,
   },
   labels: { flexDirection: 'row', gap: 4, marginTop: spacing.xs },

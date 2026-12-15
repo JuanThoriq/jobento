@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
 
-import { colors, radius, spacing } from '@/theme';
+import { cardShadow, colors, radius, spacing } from '@/theme';
 
 /**
  * The hero card with a subtle 3D tilt.
@@ -17,9 +17,9 @@ import { colors, radius, spacing } from '@/theme';
  *
  * The 3D feel comes from `perspective` in the transform plus small
  * rotateX / rotateY springs on press or hover. Kept deliberately quiet:
- * a flat charcoal surface, no floating decorations.
+ * a flat white surface with a soft shadow, no floating decorations.
  */
-export function TiltCard({ children }: { children: ReactNode }) {
+export function TiltCard({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   const rotateX = useSharedValue(0);
   const rotateY = useSharedValue(0);
 
@@ -43,7 +43,7 @@ export function TiltCard({ children }: { children: ReactNode }) {
       // Hover works on web/desktop preview; harmless on native.
       onHoverIn={() => tilt(2, -3)}
       onHoverOut={() => tilt(0, 0)}>
-      <Animated.View style={[styles.card, cardStyle]}>{children}</Animated.View>
+      <Animated.View style={[styles.card, style, cardStyle]}>{children}</Animated.View>
     </Pressable>
   );
 }
@@ -55,5 +55,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.xl,
+    ...cardShadow,
   },
 });

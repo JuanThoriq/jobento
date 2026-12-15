@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { colors, radius, spacing } from '@/theme';
+import { cardShadow, colors, radius, spacing } from '@/theme';
 import type { Meal } from '@/types';
 import { formatAmount, formatIDR } from '@/utils/nutrition';
 
@@ -42,7 +42,9 @@ export function MealCard({
             {meal.costIDR > 0 ? ` · ${formatIDR(meal.costIDR)}` : ''}
           </Text>
           <Text style={styles.macros}>
-            Protein {formatAmount(n.protein)}g · Karbo {formatAmount(n.carbs)}g · Lemak {formatAmount(n.fat)}g
+            <Text style={{ color: colors.black }}>● </Text>Protein {formatAmount(n.protein)}g{'  '}
+            <Text style={{ color: colors.accent }}>● </Text>Karbo {formatAmount(n.carbs)}g{'  '}
+            <Text style={{ color: colors.blue }}>● </Text>Lemak {formatAmount(n.fat)}g
           </Text>
         </View>
         <View style={styles.kcalBox}>
@@ -64,22 +66,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
+    ...cardShadow,
   },
   pressed: { opacity: 0.8, transform: [{ scale: 0.99 }] },
   emojiBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.cardWarm,
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emoji: { fontSize: 22 },
   body: { flex: 1, gap: 2 },
-  name: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  name: { fontSize: 15.5, fontWeight: '800', color: colors.ink },
   meta: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   macros: { fontSize: 12, color: colors.muted, fontWeight: '500' },
   kcalBox: { alignItems: 'flex-end' },
-  kcal: { fontSize: 16, fontWeight: '800', color: colors.ink },
-  kcalUnit: { fontSize: 11, color: colors.muted, fontWeight: '700' },
+  kcal: { fontSize: 20, fontWeight: '800', color: colors.accentDark, letterSpacing: -0.4 },
+  kcalUnit: { fontSize: 10, color: colors.muted, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
 });

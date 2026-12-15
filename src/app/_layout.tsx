@@ -28,7 +28,7 @@ export default function RootLayout() {
               content="Catat makanan per bulan dengan makro dan mikronutrien."
             />
           </Head>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack
             screenOptions={{
               headerShown: false,

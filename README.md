@@ -1,7 +1,10 @@
 # JoBento 🍱
 
 > **Ringkasan (Bahasa Indonesia):** JoBento adalah aplikasi pencatat makanan
-> per bulan dengan tampilan dark premium minimalis dan UI Bahasa Indonesia. Setiap makanan
+> per bulan dengan tampilan terang energetik minimalis (diadaptasi dari referensi
+> sandow UI Kit di Dribbble: latar abu sangat muda, kartu putih radius besar,
+> aksen oranye "Pulse Orange", biru untuk lemak/hidrasi, hijau untuk status
+> positif, hitam untuk protein/tombol utama) dan UI Bahasa Indonesia. Setiap makanan
 > dicatat lengkap dengan makro (protein, karbohidrat, lemak, serat),
 > mikronutrien (vitamin & mineral), dan batas harian (natrium, gula tambahan,
 > lemak jenuh, kolesterol). Secara bawaan data tersimpan lokal di HP
@@ -42,11 +45,13 @@ npm run export:web    # build static web version into dist/
 
 ## What the app does
 
-- **Hari Ini (Today)** — greeting + date, streak chip, 3D-tilting hero
-  card with animated calorie ring, macro bars, water tracker, one CTA
-  into Jelajahi, today's meals.
-- **Bulan (Month)** — calendar heatmap (orange = on track, deep amber =
-  over goal), tap a day for meals + macro/micro summary, monthly
+- **Hari Ini (Today)** — greeting + date, streak chip, saturated orange
+  3D-tilting hero tile with animated calorie ring, pastel macro tiles
+  (protein black, carbs orange, fat blue, fiber green), blue water card,
+  one black CTA into Jelajahi, today's meals. The bottom tab bar is white
+  with Jelajahi as a raised orange squircle in the middle.
+- **Bulan (Month)** — calendar heatmap (pastel = light day, orange = on
+  track, pink = over goal), tap a day for meals + macro/micro summary, monthly
   insights, 14-day chart, search/filter.
 - **Jelajahi (Explore)** — the add-meal flow: search with recent
   searches and calorie-range shortcuts, circular categories (Tinggi

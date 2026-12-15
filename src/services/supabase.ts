@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import 'react-native-url-polyfill/auto';
 
@@ -21,7 +22,13 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
+// During Expo Router static rendering (web export) this module also runs in
+// Node, where AsyncStorage's web backend needs `window`. Skip creating the
+// client there; the browser creates it on hydration. Native is unaffected.
+const isServerRender = Platform.OS === 'web' && typeof window === 'undefined';
+
+export const supabase: SupabaseClient | null =
+  isSupabaseConfigured && !isServerRender
   ? createClient(url as string, anonKey as string, {
       auth: {
         // Keep the login session on the device (like the app data itself).

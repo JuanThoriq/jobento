@@ -1,40 +1,62 @@
 /**
  * JoBento design tokens — one place for colours, spacing and radii.
  *
- * Dark premium direction (adapted from Juan's Dribbble reference):
- * near-black background, charcoal card surfaces, off-white text, gray
- * secondary text, and ONE vivid orange accent used sparingly — active
- * states, the primary action, badges and links. Hairline borders and
- * slightly lighter surfaces separate cards instead of shadows.
- * Change a value here and the whole app updates. (Exercise #1 in the README!)
+ * Light, energetic direction (adapted from Juan's sandow UI Kit Dribbble
+ * reference): very light gray background, white cards with big radii and
+ * soft shadows, and a bold "Pulse Orange" accent. Functional colours:
+ *   orange = calories / carbs / actions
+ *   blue   = fat / hydration / info
+ *   green  = positive status / fiber
+ *   black  = protein / primary buttons
+ *   pink-red = alerts, amber = approaching a limit
+ * Saturated metric tiles are used sparingly (hero + status rows) so the
+ * app stays minimalist, not crowded. Change a value here and the whole
+ * app updates. (Exercise #1 in the README!)
  */
 export const colors = {
-  bg: '#0B0B0D', // near-black page background
-  card: '#17171B', // charcoal card surface
-  cardWarm: '#1F1F25', // slightly lighter surface (inputs, tracks, icon boxes)
-  ink: '#F5F2EC', // off-white primary text
-  muted: '#9B978E', // gray secondary text
-  accent: '#FF7A1A', // the one vivid orange accent
+  bg: '#F4F4F6', // very light gray page background
+  card: '#FFFFFF', // white card surface
+  cardWarm: '#EDEEF2', // light gray fill (inputs, tracks, icon boxes)
+  ink: '#141416', // near-black primary text
+  muted: '#7A7A85', // gray secondary text
+  accent: '#FF7A1A', // Pulse Orange — calories, carbs, actions
   accentDark: '#E85D04',
-  accentSoft: '#2B1B0E', // dark orange tint for selected/soft fills
-  onAccent: '#1A1206', // text/icons sitting on the orange accent
+  accentSoft: '#FFE9D6', // pastel orange tint for selected/soft fills
+  onAccent: '#FFFFFF', // text/icons sitting on the orange accent
   orange: '#FF7A1A',
-  orangeSoft: '#2B1B0E',
-  yellow: '#F2C14E',
-  border: '#26262D', // hairline border on dark surfaces
-  danger: '#FF6B5E', // semantic: over a daily limit / destructive
-  dangerSoft: '#2E1714',
+  orangeSoft: '#FFE9D6',
+  blue: '#2B50E0', // royal/cobalt — fat, hydration, info
+  blueSoft: '#E1E8FD',
+  green: '#5FA832', // lime green — positive status, fiber
+  greenBright: '#8BD450',
+  greenSoft: '#EAF6DC',
+  pink: '#F0567A', // alert accent
+  black: '#141416', // protein / primary buttons
+  onBlack: '#FFFFFF',
+  yellow: '#F2B705',
+  border: '#E6E6EB', // hairline border on light surfaces
+  danger: '#E5484D', // semantic: over a daily limit / destructive
+  dangerSoft: '#FDE8E9',
   amber: '#E8A33D', // semantic: approaching a daily limit
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 32 } as const;
-export const radius = { sm: 10, md: 14, lg: 20, xl: 24, pill: 999 } as const;
+export const radius = { sm: 12, md: 16, lg: 24, xl: 28, pill: 999 } as const;
 
-/** Dark UI separates surfaces with tone + hairlines, not shadows. */
+/** Soft, diffuse shadow that lifts white cards off the light background. */
 export const cardShadow = {
-  shadowColor: '#000000',
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.25,
-  shadowRadius: 6,
-  elevation: 1,
+  shadowColor: '#1A1A2E',
+  shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.06,
+  shadowRadius: 16,
+  elevation: 2,
+} as const;
+
+/** Warm glow under the raised orange add button. */
+export const accentGlow = {
+  shadowColor: '#FF7A1A',
+  shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.45,
+  shadowRadius: 12,
+  elevation: 6,
 } as const;

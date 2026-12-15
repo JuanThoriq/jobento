@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 
 import { MealCard } from '@/components/MealCard';
 import { TiltCard } from '@/components/TiltCard';
-import { BentoCard, EmptyState, NutrientBar, ProgressRing, Screen, SectionTitle } from '@/components/ui';
-import { META_BY_KEY } from '@/data/nutrients';
+import { BentoCard, EmptyState, MacroTiles, ProgressRing, Screen, SectionTitle } from '@/components/ui';
+import { targetFor } from '@/data/nutrients';
 import { useStore } from '@/hooks/useStore';
 import { colors, radius, spacing } from '@/theme';
 import { prettyDate, todayISO } from '@/utils/date';
@@ -67,9 +67,15 @@ export default function TodayScreen() {
       </View>
 
       {/* Hero: calorie ring in the subtly tilting card */}
-      <TiltCard>
+      <TiltCard style={styles.heroCard}>
+        <Text style={styles.heroLabel}>Kalori hari ini</Text>
         <View style={styles.heroRow}>
-          <ProgressRing progress={totals.calories / goals.calories} size={132} stroke={10}>
+          <ProgressRing
+            progress={totals.calories / goals.calories}
+            size={132}
+            stroke={11}
+            color={colors.onAccent}
+            trackColor="rgba(255,255,255,0.35)">
             <Text style={styles.heroKcal}>{Math.round(totals.calories)}</Text>
             <Text style={styles.heroKcalUnit}>dari {goals.calories} kkal</Text>
           </ProgressRing>
@@ -87,9 +93,14 @@ export default function TodayScreen() {
       {/* Macros */}
       <BentoCard index={1}>
         <SectionTitle>Makro</SectionTitle>
-        {(['protein', 'carbs', 'fat', 'fiber'] as const).map((key) => (
-          <NutrientBar key={key} meta={META_BY_KEY[key]} value={totals[key]} goals={goals} />
-        ))}
+        <MacroTiles
+          items={[
+            { label: 'Protein', value: totals.protein, target: goals.protein, color: colors.black, soft: colors.cardWarm },
+            { label: 'Karbohidrat', value: totals.carbs, target: targetFor('carbs', goals), color: colors.accent, soft: colors.accentSoft },
+            { label: 'Lemak', value: totals.fat, target: targetFor('fat', goals), color: colors.blue, soft: colors.blueSoft },
+            { label: 'Serat', value: totals.fiber, target: targetFor('fiber', goals), color: colors.green, soft: colors.greenSoft },
+          ]}
+        />
         <Pressable onPress={() => router.push('/nutrients')} style={styles.linkRow}>
           <Text style={styles.link}>
             Mikronutrien {coverage}% AKG · lihat detail →
@@ -98,7 +109,7 @@ export default function TodayScreen() {
       </BentoCard>
 
       {/* Water: one quiet row */}
-      <BentoCard index={2}>
+      <BentoCard index={2} style={styles.waterCard}>
         <View style={styles.waterRow}>
           <View>
             <Text style={styles.waterTitle}>Air minum</Text>
@@ -113,7 +124,7 @@ export default function TodayScreen() {
             <Pressable
               style={[styles.waterBtn, styles.waterBtnPrimary]}
               onPress={() => addWater(today, 250)}>
-              <Text style={[styles.waterBtnText, { color: colors.onAccent }]}>+250 ml</Text>
+              <Text style={[styles.waterBtnText, { color: colors.onBlack }]}>+250 ml</Text>
             </Pressable>
           </View>
         </View>
@@ -151,7 +162,7 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   loading: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 80 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink, letterSpacing: -0.5 },
+  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
   streakChip: {
     backgroundColor: colors.accentSoft,
@@ -159,33 +170,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
   },
-  streak: { fontSize: 12.5, fontWeight: '800', color: colors.accent },
+  streak: { fontSize: 12.5, fontWeight: '800', color: colors.accentDark },
   cta: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    paddingVertical: spacing.lg,
+    backgroundColor: colors.black,
+    borderRadius: 20,
+    paddingVertical: spacing.lg + 2,
     alignItems: 'center',
   },
   ctaPressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
-  ctaText: { fontSize: 15, fontWeight: '800', color: colors.onAccent },
+  ctaText: { fontSize: 15.5, fontWeight: '800', color: colors.onBlack },
+  heroCard: { backgroundColor: colors.accent, borderColor: colors.accent },
+  heroLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: 'rgba(255,255,255,0.85)',
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+    marginBottom: spacing.md,
+  },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl },
-  heroKcal: { fontSize: 28, fontWeight: '800', color: colors.ink },
-  heroKcalUnit: { fontSize: 11, color: colors.muted },
+  heroKcal: { fontSize: 34, fontWeight: '800', color: colors.onAccent, letterSpacing: -0.8 },
+  heroKcalUnit: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   heroSide: { flex: 1, gap: 4 },
-  heroBig: { fontSize: 18, fontWeight: '800', color: colors.ink },
-  heroSmall: { fontSize: 13, color: colors.muted },
+  heroBig: { fontSize: 21, fontWeight: '800', color: colors.onAccent, letterSpacing: -0.4 },
+  heroSmall: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
   linkRow: { marginTop: spacing.md },
-  link: { color: colors.accent, fontWeight: '700', fontSize: 13 },
+  link: { color: colors.accentDark, fontWeight: '800', fontSize: 13 },
+  waterCard: { backgroundColor: colors.blueSoft, borderColor: colors.blueSoft },
   waterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  waterTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  waterValue: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  waterTitle: { fontSize: 11, fontWeight: '800', color: colors.blue, textTransform: 'uppercase', letterSpacing: 1 },
+  waterValue: { fontSize: 24, fontWeight: '800', color: colors.ink, letterSpacing: -0.5, marginTop: 2 },
   waterBtns: { flexDirection: 'row', gap: spacing.sm },
   waterBtn: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    backgroundColor: colors.cardWarm,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
   },
-  waterBtnPrimary: { backgroundColor: colors.accent },
+  waterBtnPrimary: { backgroundColor: colors.blue },
   waterBtnText: { fontWeight: '700', color: colors.ink, fontSize: 13 },
 });

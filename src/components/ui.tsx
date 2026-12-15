@@ -13,7 +13,7 @@ import Reanimated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { targetFor } from '@/data/nutrients';
-import { colors, radius, spacing } from '@/theme';
+import { cardShadow, colors, radius, spacing } from '@/theme';
 import type { Goals, NutrientMeta } from '@/types';
 import { formatAmount, percentDV } from '@/utils/nutrition';
 
@@ -89,12 +89,14 @@ export function ProgressRing({
   size = 150,
   stroke = 14,
   color = colors.accent,
+  trackColor = colors.cardWarm,
   children,
 }: {
   progress: number; // 0..1+
   size?: number;
   stroke?: number;
   color?: string;
+  trackColor?: string;
   children?: ReactNode;
 }) {
   const r = (size - stroke) / 2;
@@ -119,7 +121,7 @@ export function ProgressRing({
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.cardWarm} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={trackColor} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
@@ -138,9 +140,20 @@ export function ProgressRing({
 }
 
 /**
- * One nutrient row with a %DV bar.
- * Reach nutrients fill with the orange accent; limits fill amber and
- * turn red over 100% (semantic colours, kept quiet on the dark theme).
+ * Functional colour per nutrient (sandow-style): protein black, carbs
+ * orange, fat blue, fiber green, vitamins green, minerals blue.
+ * Limits fill amber and turn red over 100%.
+ */
+const NUTRIENT_COLORS: Partial<Record<string, string>> = {
+  calories: colors.accent,
+  protein: colors.black,
+  carbs: colors.accent,
+  fat: colors.blue,
+  fiber: colors.green,
+};
+
+/**
+ * One nutrient row with a %AKG bar and a colour dot.
  */
 export function NutrientBar({
   meta,
@@ -157,7 +170,8 @@ export function NutrientBar({
     ? colors.danger
     : meta.kind === 'limit'
       ? colors.amber
-      : colors.accent;
+      : (NUTRIENT_COLORS[meta.key] ??
+        (meta.group === 'Vitamins' ? colors.green : colors.blue));
   const width = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -172,6 +186,7 @@ export function NutrientBar({
     <View style={styles.nutrientRow}>
       <View style={styles.nutrientLabels}>
         <Text style={styles.nutrientLabel}>
+          <Text style={{ color: barColor }}>● </Text>
           {meta.label}
           {meta.kind === 'limit' ? '  (batas)' : ''}
         </Text>
@@ -195,6 +210,39 @@ export function NutrientBar({
   );
 }
 
+/** Pastel macro tiles with colour dot + mini bar (Hari Ini summary). */
+export function MacroTiles({
+  items,
+}: {
+  items: { label: string; value: number; target: number; color: string; soft: string }[];
+}) {
+  return (
+    <View style={styles.macroRow}>
+      {items.map((item) => {
+        const pct = item.target > 0 ? Math.min(100, (item.value / item.target) * 100) : 0;
+        return (
+          <View key={item.label} style={[styles.macroTile, { backgroundColor: item.soft }]}>
+            <Text style={styles.macroLabel}>
+              <Text style={{ color: item.color }}>● </Text>
+              {item.label}
+            </Text>
+            <Text style={styles.macroValue}>
+              {formatAmount(item.value)}
+              <Text style={styles.macroUnit}>g</Text>
+            </Text>
+            <Text style={styles.macroTarget}>dari {formatAmount(item.target)}g</Text>
+            <View style={styles.macroTrack}>
+              <View
+                style={[styles.macroFill, { backgroundColor: item.color, width: `${pct}%` }]}
+              />
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function EmptyState({ emoji, title, body }: { emoji: string; title: string; body: string }) {
   return (
     <View style={styles.empty}>
@@ -214,6 +262,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.xl,
+    ...cardShadow,
   },
   sectionRow: {
     flexDirection: 'row',
@@ -221,25 +270,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.sm,
   },
-  sectionTitle: { fontSize: 17, fontWeight: '800', color: colors.ink, letterSpacing: -0.3 },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: colors.ink, letterSpacing: -0.3 },
   chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm + 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.cardWarm,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
   },
   chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  chipText: { fontSize: 13, fontWeight: '700', color: colors.ink },
   chipTextSelected: { color: colors.onAccent },
   pressed: { opacity: 0.75, transform: [{ scale: 0.97 }] },
   nutrientRow: { gap: 5, paddingVertical: 7 },
   nutrientLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   nutrientLabel: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  nutrientValue: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  track: { height: 5, borderRadius: radius.pill, backgroundColor: colors.cardWarm, overflow: 'hidden' },
+  nutrientValue: { fontSize: 12, color: colors.muted, fontWeight: '700' },
+  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.cardWarm, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
+  macroRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  macroTile: {
+    width: '48.5%',
+    flexGrow: 1,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: 2,
+  },
+  macroLabel: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  macroValue: { fontSize: 26, fontWeight: '800', color: colors.ink, letterSpacing: -0.5 },
+  macroUnit: { fontSize: 13, fontWeight: '700', color: colors.muted },
+  macroTarget: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  macroTrack: {
+    height: 6,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(20,20,22,0.08)',
+    overflow: 'hidden',
+    marginTop: spacing.xs,
+  },
+  macroFill: { height: '100%', borderRadius: radius.pill },
   empty: { alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.xs },
   emptyEmoji: { fontSize: 28 },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },

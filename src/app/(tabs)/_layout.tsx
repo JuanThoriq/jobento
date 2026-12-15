@@ -1,17 +1,26 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { accentGlow, colors } from '@/theme';
 
 /**
  * Bottom tab bar: Hari Ini · Bulan · Jelajahi · Nutrisi · Pengaturan.
- * Adding a meal starts in Jelajahi (Explore/Search), matching the flow in
- * Juan's design reference; the meal form itself opens as a modal.
+ * White bar with hairline border; Jelajahi sits in the middle as a raised
+ * orange squircle (the add-meal flow starts there, like the reference's
+ * raised add button) without changing the 5-tab navigation.
  */
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <View style={styles.iconWrap}>
+    <View style={[styles.iconWrap, focused && styles.iconWrapFocused]}>
       <Text style={[styles.icon, !focused && styles.iconDim]}>{emoji}</Text>
+    </View>
+  );
+}
+
+function AddIcon({ focused }: { focused: boolean }) {
+  return (
+    <View style={[styles.addSquircle, focused && styles.addSquircleFocused]}>
+      <Text style={styles.addPlus}>＋</Text>
     </View>
   );
 }
@@ -22,15 +31,17 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: true,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.accentDark,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
-          height: 68,
-          paddingTop: 6,
+          borderTopWidth: 1,
+          height: 74,
+          paddingTop: 8,
+          paddingBottom: 10,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
       <Tabs.Screen
         name="index"
@@ -50,7 +61,7 @@ export default function TabsLayout() {
         name="explore"
         options={{
           title: 'Jelajahi',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🔍" focused={focused} />,
+          tabBarIcon: ({ focused }) => <AddIcon focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -72,7 +83,22 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  iconWrap: { paddingHorizontal: 12, paddingVertical: 2 },
+  iconWrap: { paddingHorizontal: 14, paddingVertical: 3, borderRadius: 999 },
+  iconWrapFocused: { backgroundColor: colors.accentSoft },
   icon: { fontSize: 19 },
   iconDim: { opacity: 0.45 },
+  addSquircle: {
+    width: 54,
+    height: 54,
+    borderRadius: 19,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -26,
+    borderWidth: 3,
+    borderColor: colors.card,
+    ...accentGlow,
+  },
+  addSquircleFocused: { backgroundColor: colors.accentDark },
+  addPlus: { fontSize: 26, fontWeight: '800', color: colors.onAccent, lineHeight: 30 },
 });

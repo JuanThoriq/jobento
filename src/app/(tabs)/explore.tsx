@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TiltCard } from '@/components/TiltCard';
 import { Chip, EmptyState, Screen, SectionTitle } from '@/components/ui';
 import { FOOD_CATEGORIES, FOOD_PRESETS, foodById } from '@/data/foods';
-import { colors, radius, spacing } from '@/theme';
+import { accentGlow, cardShadow, colors, radius, spacing } from '@/theme';
 import type { FoodPreset, FoodTag } from '@/types';
 import { formatAmount, formatIDR } from '@/utils/nutrition';
 
@@ -38,8 +38,8 @@ const SORT_LABEL: Record<SortMode, string> = {
   kalori: 'Kalori terendah',
 };
 
-/** Warm dark tones standing in for food photography (no photo assets). */
-const VISUAL_TONES = ['#2B1B0E', '#241A12', '#1E2016', '#26161A', '#16201E', '#201A2B'];
+/** Pastel tones standing in for food photography (no photo assets). */
+const VISUAL_TONES = ['#FFE9D6', '#E1E8FD', '#EAF6DC', '#FDE8E9', '#FFF3D6', '#EDE9FD'];
 const toneFor = (id: string) =>
   VISUAL_TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % VISUAL_TONES.length];
 
@@ -302,25 +302,26 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink, letterSpacing: -0.5 },
+  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.cardWarm,
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: 20,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.md + 2,
+    ...cardShadow,
   },
   searchBoxFocused: { borderColor: colors.accent },
   searchIcon: { fontSize: 15 },
   searchInput: { flex: 1, fontSize: 14.5, color: colors.ink, padding: 0 },
   clearIcon: { fontSize: 14, color: colors.muted, fontWeight: '700' },
   quickBlock: { gap: spacing.sm },
-  quickLabel: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  quickLabel: { fontSize: 10.5, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   suggestBox: {
     backgroundColor: colors.card,
@@ -328,6 +329,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.lg,
     paddingVertical: spacing.xs,
+    ...cardShadow,
   },
   suggestRow: {
     flexDirection: 'row',
@@ -338,24 +340,25 @@ const styles = StyleSheet.create({
   },
   suggestEmoji: { fontSize: 18 },
   suggestName: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink },
-  suggestKcal: { fontSize: 12, fontWeight: '700', color: colors.accent },
-  seeAll: { fontSize: 12.5, fontWeight: '700', color: colors.accent },
+  suggestKcal: { fontSize: 12, fontWeight: '800', color: colors.accentDark },
+  seeAll: { fontSize: 12.5, fontWeight: '800', color: colors.accentDark },
   categoryRow: { gap: spacing.lg, paddingTop: spacing.md, paddingRight: spacing.sm },
   categoryItem: { alignItems: 'center', gap: 6, width: 64 },
   categoryCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.cardWarm,
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...cardShadow,
   },
-  categoryCircleSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  categoryCircleSelected: { borderColor: colors.accent, backgroundColor: colors.accent },
   categoryEmoji: { fontSize: 24 },
-  categoryLabel: { fontSize: 11, fontWeight: '600', color: colors.muted, textAlign: 'center' },
-  categoryLabelSelected: { color: colors.accent },
+  categoryLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, textAlign: 'center' },
+  categoryLabelSelected: { color: colors.accentDark },
   featured: { gap: spacing.lg },
   featuredVisual: {
     height: 150,
@@ -375,7 +378,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 11, fontWeight: '800', color: colors.onAccent },
   featuredBody: { gap: 4 },
-  featuredName: { fontSize: 19, fontWeight: '800', color: colors.ink, letterSpacing: -0.3 },
+  featuredName: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.4 },
   featuredMeta: { fontSize: 13, color: colors.muted },
   featuredStats: {
     flexDirection: 'row',
@@ -383,15 +386,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.sm,
   },
-  statAccent: { fontSize: 13.5, fontWeight: '800', color: colors.accent },
+  statAccent: { fontSize: 14, fontWeight: '800', color: colors.accentDark },
   statMuted: { flex: 1, fontSize: 12.5, fontWeight: '600', color: colors.muted },
   plusBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 13,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+    ...accentGlow,
   },
   plusText: { fontSize: 16, fontWeight: '800', color: colors.onAccent, lineHeight: 19 },
   resultCount: { fontSize: 12.5, color: colors.muted, marginTop: 2, marginBottom: spacing.md },
@@ -404,6 +408,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.lg,
     overflow: 'hidden',
+    ...cardShadow,
   },
   pressed: { opacity: 0.8, transform: [{ scale: 0.99 }] },
   gridVisual: { height: 96, alignItems: 'center', justifyContent: 'center' },
@@ -412,14 +417,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing.sm,
     left: spacing.sm,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
   },
-  kcalBadgeText: { fontSize: 11, fontWeight: '800', color: colors.accent },
+  kcalBadgeText: { fontSize: 11, fontWeight: '800', color: colors.accentDark },
   gridBody: { padding: spacing.md, gap: 3 },
-  gridName: { fontSize: 14, fontWeight: '700', color: colors.ink, minHeight: 36 },
+  gridName: { fontSize: 14.5, fontWeight: '800', color: colors.ink, minHeight: 36 },
   gridMeta: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
   gridFooter: {
     flexDirection: 'row',
@@ -427,15 +432,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: spacing.sm,
   },
-  gridPrice: { fontSize: 12.5, fontWeight: '700', color: colors.ink },
+  gridPrice: { fontSize: 13, fontWeight: '800', color: colors.ink },
   customCta: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.black,
     borderRadius: radius.lg,
     padding: spacing.xl,
     gap: 3,
   },
-  customTitle: { fontSize: 15, fontWeight: '800', color: colors.ink },
-  customBody: { fontSize: 13, color: colors.accent, fontWeight: '600' },
+  customTitle: { fontSize: 16, fontWeight: '800', color: colors.onBlack },
+  customBody: { fontSize: 13, color: colors.accent, fontWeight: '700' },
 });

@@ -20,7 +20,7 @@ export default function Root({ children }: { children: ReactNode }) {
         />
         <ScrollViewStyleReset />
       </head>
-      <body style={{ backgroundColor: '#0B0B0D' }}>{children}</body>
+      <body style={{ backgroundColor: '#F4F4F6' }}>{children}</body>
     </html>
   );
 }
